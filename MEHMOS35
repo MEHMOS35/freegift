@@ -1,0 +1,43 @@
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
+local Window = Library.CreateLib("Daily Rewards", "DarkTheme")
+
+local Tab = Window:NewTab("Auto Claim")
+local Section = Tab:NewSection("Daily Rewards")
+
+local autoClaim = false
+local selectedDay = 1
+
+Section:NewSlider("Select Day", "Choose reward day (1-12)", 12, 1, function(value)
+    selectedDay = value
+end)
+
+Section:NewButton("Claim Selected", "Claim selected day reward", function()
+    pcall(function()
+        game:GetService("ReplicatedStorage"):FindFirstChild("E&F").Reward.ClaimRewardRE:FireServer(selectedDay, true)
+    end)
+end)
+
+Section:NewButton("Claim All (1-12)", "Claim all daily rewards", function()
+    for i = 1, 12 do
+        pcall(function()
+            game:GetService("ReplicatedStorage"):FindFirstChild("E&F").Reward.ClaimRewardRE:FireServer(i, true)
+        end)
+        wait(0.1)
+    end
+end)
+
+Section:NewToggle("Auto Claim All", "Automatically claim all rewards", function(state)
+    autoClaim = state
+end)
+
+spawn(function()
+    while wait(0.1) do
+        if autoClaim then
+            for i = 1, 12 do
+                pcall(function()
+                    game:GetService("ReplicatedStorage"):FindFirstChild("E&F").Reward.ClaimRewardRE:FireServer(i, true)
+                end)
+            end
+        end
+    end
+end)
